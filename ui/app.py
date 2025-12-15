@@ -228,7 +228,7 @@ def render_tab1_documents():
             for f in doc_options
         ])
 
-        st.dataframe(doc_df, width='stretch', hide_index=True)
+        st.dataframe(doc_df, use_container_width=True, hide_index=True)
 
         selected_doc = st.selectbox(
             "Select a document to parse:",
@@ -256,7 +256,7 @@ def render_tab1_documents():
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("📂 Load Existing", type="primary", width='stretch'):
+                if st.button("📂 Load Existing", type="primary", use_container_width=True):
                     content = read_text_file(str(parsed_file_path))
                     if content:
                         st.session_state.parsed_content = content
@@ -268,7 +268,7 @@ def render_tab1_documents():
                         st.error("❌ Failed to load existing file")
 
             with col2:
-                if st.button("🔄 Re-Parse", width='stretch'):
+                if st.button("🔄 Re-Parse", use_container_width=True):
                     with st.spinner("Re-parsing document with LlamaParse... This may take 30-60 seconds."):
                         result = call_parse_api(str(st.session_state.selected_document))
 
@@ -286,7 +286,7 @@ def render_tab1_documents():
         else:
             col1, col2 = st.columns([1, 3])
             with col1:
-                if st.button("🔍 Parse Document", type="primary", width='stretch'):
+                if st.button("🔍 Parse Document", type="primary", use_container_width=True):
                     with st.spinner("Parsing document with LlamaParse... This may take 30-60 seconds."):
                         result = call_parse_api(str(st.session_state.selected_document))
 
@@ -337,7 +337,7 @@ def render_tab1_documents():
         col1, col2 = st.columns(2)
 
         with col1:
-            if st.button("💾 Save Changes", type="primary", width='stretch'):
+            if st.button("💾 Save Changes", type="primary", use_container_width=True):
                 if st.session_state.selected_document:
                     parsed_file_path = PARSED_DIR / f"{st.session_state.selected_document.stem}.md"
                     with open(parsed_file_path, "w", encoding="utf-8") as f:
@@ -353,7 +353,7 @@ def render_tab1_documents():
                 data=st.session_state.parsed_content,
                 file_name=f"{st.session_state.selected_document.stem}.md",
                 mime="text/markdown",
-                width='stretch'
+                use_container_width=True
             )
 
 
@@ -459,7 +459,7 @@ def render_tab2_templates():
             for f in template_options
         ])
 
-        st.dataframe(template_df, width='stretch', hide_index=True)
+        st.dataframe(template_df, use_container_width=True, hide_index=True)
 
         selected_template = st.selectbox(
             "Select a template:",
@@ -487,7 +487,7 @@ def render_tab2_templates():
 
             col1, col2 = st.columns([1, 1])
             with col1:
-                if st.button("📂 Load Existing Schema", type="primary", width='stretch'):
+                if st.button("📂 Load Existing Schema", type="primary", use_container_width=True):
                     schema_data = read_json_file(str(schema_file_path))
                     if schema_data:
                         st.session_state.schema_data = schema_data
@@ -507,7 +507,7 @@ def render_tab2_templates():
                         st.error("❌ Failed to load existing schema")
 
             with col2:
-                if st.button("🔄 Re-Generate", width='stretch'):
+                if st.button("🔄 Re-Generate", use_container_width=True):
                     with st.spinner("Re-generating schema..."):
                         result = call_schema_generation_api(str(st.session_state.selected_template))
 
@@ -532,7 +532,7 @@ def render_tab2_templates():
         else:
             col1, col2 = st.columns([1, 3])
             with col1:
-                if st.button("⚙️ Generate Schema", type="primary", width='stretch'):
+                if st.button("⚙️ Generate Schema", type="primary", use_container_width=True):
                     with st.spinner("Analyzing template and generating schema..."):
                         result = call_schema_generation_api(str(st.session_state.selected_template))
 
@@ -569,7 +569,7 @@ def render_tab2_templates():
             if st.session_state.template_preview_df is not None:
                 st.dataframe(
                     st.session_state.template_preview_df.head(5),
-                    width='stretch',
+                    use_container_width=True,
                     hide_index=True
                 )
             else:
@@ -588,7 +588,7 @@ def render_tab2_templates():
         with tab1:
             edited_schema = render_schema_editor(st.session_state.schema_data)
 
-            if st.button("💾 Save Schema", type="primary", width='stretch'):
+            if st.button("💾 Save Schema", type="primary", use_container_width=True):
                 schema_path = SCHEMA_DIR / f"{st.session_state.selected_template.stem}.json"
                 with open(schema_path, "w", encoding="utf-8") as f:
                     json.dump(edited_schema, f, indent=2)
@@ -605,7 +605,7 @@ def render_tab2_templates():
                 key="json_editor"
             )
 
-            if st.button("💾 Save JSON", type="primary", width='stretch'):
+            if st.button("💾 Save JSON", type="primary", use_container_width=True):
                 try:
                     edited_schema = json.loads(json_editor)
                     schema_path = SCHEMA_DIR / f"{st.session_state.selected_template.stem}.json"
@@ -634,7 +634,7 @@ def render_extraction_table_view(data: Dict[str, Any]):
                     st.markdown(f"**{key.replace('_', ' ').title()}:**")
                     if isinstance(value[0], dict):
                         df = pd.DataFrame(value)
-                        st.dataframe(df, width='stretch')
+                        st.dataframe(df, use_container_width=True)
                     else:
                         st.write(value)
                     st.markdown("---")
@@ -645,12 +645,12 @@ def render_extraction_table_view(data: Dict[str, Any]):
             df = pd.DataFrame([{k: str(v) for k, v in data.items()}]).T
             df.columns = ["Value"]
             df.index.name = "Field"
-            st.dataframe(df, width='stretch')
+            st.dataframe(df, use_container_width=True)
 
     elif isinstance(data, list):
         if data and isinstance(data[0], dict):
             df = pd.DataFrame(data)
-            st.dataframe(df, width='stretch')
+            st.dataframe(df, use_container_width=True)
         else:
             st.write(data)
 
@@ -779,7 +779,7 @@ def render_tab3_extraction():
         col1, col2 = st.columns([1, 3])
 
         with col1:
-            if st.button("🎯 Start Extraction", type="primary", width='stretch'):
+            if st.button("🎯 Start Extraction", type="primary", use_container_width=True):
                 with st.spinner("Extracting data... This may take 10-30 seconds."):
                     # Load parsed content and schema
                     parsed_content = read_text_file(str(st.session_state.selected_parsed_file))
@@ -832,7 +832,7 @@ def render_tab3_extraction():
                 data=json_data,
                 file_name=f"{st.session_state.selected_parsed_file.stem}_extracted.json",
                 mime="application/json",
-                width='stretch'
+                use_container_width=True
             )
 
         with col2:
@@ -850,7 +850,7 @@ def render_tab3_extraction():
                 data=csv_data,
                 file_name=f"{st.session_state.selected_parsed_file.stem}_extracted.csv",
                 mime="text/csv",
-                width='stretch'
+                use_container_width=True
             )
 
         with col3:
@@ -866,7 +866,7 @@ def render_tab3_extraction():
                 data=excel_data,
                 file_name=f"{st.session_state.selected_parsed_file.stem}_extracted.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                width='stretch'
+                use_container_width=True
             )
 
 

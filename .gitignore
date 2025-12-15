@@ -26,6 +26,8 @@ venv/
 ENV/
 env/
 
+extracted
+
 # IDE
 .vscode/
 .idea/
